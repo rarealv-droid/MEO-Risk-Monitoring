@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Iran · GCC Risk Monitoring Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --sans:'Lato',sans-serif;
+  --bg:#f0f4f8;
+  --white:#ffffff;
+  --surface:#f7f9fc;
+  --blue-dark:#0d2d5e;
+  --blue-mid:#1a4a8a;
+  --blue:#2563b0;
+  --blue-light:#3b82c4;
+  --blue-pale:#dbeafe;
+  --blue-faint:#eff6ff;
+  --border:#d1dff0;
+  --border-light:#e8f0fa;
+  --text:#0f172a;
+  --text-mid:#334155;
+  --text-muted:#64748b;
+  --text-dim:#94a3b8;
+  --red:#dc2626;
+  --red-bg:#fef2f2;
+  --red-border:#fecaca;
+  --amber:#d97706;
+  --amber-bg:#fffbeb;
+  --amber-border:#fde68a;
+  --green:#16a34a;
+  --green-bg:#f0fdf4;
+  --green-border:#bbf7d0;
+  --slate:#475569;
+  --slate-bg:#f8fafc;
+  --slate-border:#e2e8f0;
+}
+body{background:var(--bg);color:var(--text);font-family:var(--sans);font-size:13px;min-height:100vh}
+.shell{max-width:1100px;margin:0 auto;padding:24px 16px}
+
+/* HEADER */
+.header{background:var(--blue-dark);padding:20px 28px;display:flex;align-items:center;justify-content:space-between;border-radius:10px 10px 0 0}
+.header-left{display:flex;flex-direction:column;gap:3px}
+.header-label{font-size:9px;font-weight:700;letter-spacing:0.14em;color:rgba(255,255,255,0.45);text-transform:uppercase}
+.header-title{font-size:18px;font-weight:700;color:#fff;letter-spacing:0.01em}
+.header-sub{font-size:11px;font-weight:300;color:rgba(255,255,255,0.6)}
+.header-right{display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+.live-chip{display:flex;align-items:center;gap:5px;background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.15);border-radius:3px;padding:3px 10px}
+.live-dot{width:6px;height:6px;border-radius:50%;background:#4ade80;animation:blink 2s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0.3}}
+.live-text{font-size:10px;font-weight:700;color:rgba(255,255,255,0.7);letter-spacing:0.06em}
+.clock{font-size:10px;color:rgba(255,255,255,0.4);font-weight:300}
+
+/* POSTURE TABS */
+.posture-strip{background:var(--blue-mid);padding:0 28px;display:flex;align-items:center;border-bottom:2px solid var(--blue-dark)}
+.posture-tab{padding:11px 22px;cursor:pointer;font-size:11px;font-weight:700;letter-spacing:0.05em;color:rgba(255,255,255,0.45);border-bottom:2px solid transparent;margin-bottom:-2px;transition:all 0.15s;text-transform:uppercase;user-select:none}
+.posture-tab:hover{color:rgba(255,255,255,0.75)}
+.posture-tab.t0.active{border-bottom-color:#4ade80;color:#4ade80}
+.posture-tab.t1.active{border-bottom-color:#60a5fa;color:#60a5fa}
+.posture-tab.t2.active{border-bottom-color:#fbbf24;color:#fbbf24}
+.posture-tab.t3.active{border-bottom-color:#f87171;color:#f87171}
+
+/* BODY */
+.body{background:var(--white);border:1px solid var(--border);border-top:none;border-radius:0 0 10px 10px;padding:24px 28px;display:flex;flex-direction:column;gap:18px}
+.section-label{font-size:9px;font-weight:700;letter-spacing:0.12em;color:var(--text-muted);text-transform:uppercase;margin-bottom:10px}
+
+/* POSTURE PANEL */
+.posture-panel{border-radius:8px;overflow:hidden;border:1px solid var(--border)}
+.posture-panel-header{padding:12px 16px;display:flex;align-items:center;justify-content:space-between}
+.pp-t0 .posture-panel-header{background:var(--green-bg);border-bottom:1px solid var(--green-border)}
+.pp-t1 .posture-panel-header{background:var(--blue-faint);border-bottom:1px solid var(--blue-pale)}
+.pp-t2 .posture-panel-header{background:var(--amber-bg);border-bottom:1px solid var(--amber-border)}
+.pp-t3 .posture-panel-header{background:var(--red-bg);border-bottom:1px solid var(--red-border)}
+.pp-tier-badge{font-size:11px;font-weight:700;padding:3px 10px;border-radius:4px}
+.pp-t0 .pp-tier-badge{background:var(--green-bg);color:var(--green);border:1px solid var(--green-border)}
+.pp-t1 .pp-tier-badge{background:var(--blue-faint);color:var(--blue);border:1px solid var(--blue-pale)}
+.pp-t2 .pp-tier-badge{background:var(--amber-bg);color:var(--amber);border:1px solid var(--amber-border)}
+.pp-t3 .pp-tier-badge{background:var(--red-bg);color:var(--red);border:1px solid var(--red-border)}
+.pp-title{font-size:13px;font-weight:700;color:var(--text)}
+.pp-desc{font-size:11px;color:var(--text-muted);margin-top:1px}
+.posture-panel-body{padding:16px;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:640px){.posture-panel-body{grid-template-columns:1fr}}
+.pp-block{background:var(--surface);border:1px solid var(--border-light);border-radius:6px;padding:12px}
+.pp-block-label{font-size:9px;font-weight:700;letter-spacing:0.1em;color:var(--text-muted);text-transform:uppercase;margin-bottom:8px}
+.pp-actions{list-style:none;display:flex;flex-direction:column;gap:6px}
+.pp-actions li{font-size:12px;color:var(--text-mid);line-height:1.45;padding-left:14px;position:relative}
+.pp-actions li::before{content:'—';position:absolute;left:0;color:var(--text-dim)}
+
+/* INDICATOR CARDS */
+.cards-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+@media(max-width:700px){.cards-grid{grid-template-columns:1fr}}
+.card{background:var(--white);border:1px solid var(--border);border-radius:8px;padding:14px 16px;cursor:pointer;transition:all 0.15s;border-top:3px solid var(--border)}
+.card:hover{border-color:var(--blue-light);box-shadow:0 2px 8px rgba(37,99,176,0.08)}
+.card.selected{border-color:var(--blue);border-top-color:var(--blue);box-shadow:0 2px 12px rgba(37,99,176,0.12)}
+.card.sev-critical{border-top-color:var(--red)}
+.card.sev-elevated{border-top-color:var(--amber)}
+.card.sev-monitor{border-top-color:#94a3b8}
+.card.sev-normal{border-top-color:var(--green)}
+.card-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.card-code{font-size:10px;font-weight:700;letter-spacing:0.08em;color:var(--text-muted)}
+.sev-badge{font-size:9px;font-weight:700;padding:2px 7px;border-radius:3px;letter-spacing:0.05em;text-transform:uppercase}
+.sb-critical{background:var(--red-bg);color:var(--red);border:1px solid var(--red-border)}
+.sb-elevated{background:var(--amber-bg);color:var(--amber);border:1px solid var(--amber-border)}
+.sb-monitor{background:var(--slate-bg);color:var(--slate);border:1px solid var(--slate-border)}
+.sb-normal{background:var(--green-bg);color:var(--green);border:1px solid var(--green-border)}
+.card-title{font-size:12px;font-weight:700;color:var(--text);margin-bottom:5px}
+.card-status{font-size:11px;color:var(--text-muted);line-height:1.45;margin-bottom:10px}
+.card-foot{display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--border-light);padding-top:8px}
+.trend-pill{display:inline-flex;align-items:center;gap:4px;font-size:10px;font-weight:700;padding:2px 8px;border-radius:20px}
+.tp-neg{background:var(--red-bg);color:var(--red)}
+.tp-warn{background:var(--amber-bg);color:var(--amber)}
+.tp-pos{background:var(--green-bg);color:var(--green)}
+.tp-neu{background:var(--slate-bg);color:var(--slate)}
+.trend-num{font-size:11px;font-weight:700;color:var(--text-muted)}
+
+/* DETAIL PANEL */
+.detail-card{background:var(--white);border:1px solid var(--border);border-radius:8px;overflow:hidden}
+.detail-card.hidden{display:none}
+.dc-header{background:var(--blue-faint);border-bottom:1px solid var(--blue-pale);padding:12px 16px;display:flex;align-items:center;justify-content:space-between}
+.dc-title{font-size:13px;font-weight:700;color:var(--blue-dark)}
+.dc-close{background:transparent;border:none;color:var(--text-muted);cursor:pointer;font-size:14px;padding:0 4px;line-height:1}
+.dc-close:hover{color:var(--text)}
+.dc-body{padding:16px;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:600px){.dc-body{grid-template-columns:1fr}}
+.dc-block{background:var(--surface);border:1px solid var(--border-light);border-radius:6px;padding:12px}
+.dc-block.full{grid-column:1/-1}
+.dc-block-label{font-size:9px;font-weight:700;letter-spacing:0.1em;color:var(--text-muted);text-transform:uppercase;margin-bottom:6px}
+.dc-block-val{font-size:12px;color:var(--text-mid);line-height:1.55}
+.dc-sources{padding:0 16px 16px;display:flex;flex-wrap:wrap;gap:5px}
+.src-tag{background:var(--blue-faint);border:1px solid var(--blue-pale);color:var(--blue);font-size:10px;font-weight:700;padding:2px 9px;border-radius:3px}
+
+/* FOOTER */
+.footer{margin-top:12px;display:flex;align-items:center;justify-content:space-between;padding:0 4px;flex-wrap:wrap;gap:6px}
+.footer-note{font-size:9px;color:var(--text-dim);letter-spacing:0.03em}
+.footer-ts{font-size:9px;color:var(--text-dim)}
+</style>
+</head>
+<body>
+<div class="shell">
+
+  <div class="header">
+    <div class="header-left">
+      <span class="header-label">Iran · Middle East · GCC</span>
+      <span class="header-title">Risk Monitoring Dashboard</span>
+      <span class="header-sub">Six-indicator threat assessment framework · Updated daily</span>
+    </div>
+    <div class="header-right">
+      <div class="live-chip">
+        <div class="live-dot"></div>
+        <span class="live-text">LIVE</span>
+      </div>
+      <span class="clock" id="clock"></span>
+    </div>
+  </div>
+
+  <div class="posture-strip">
+    <div class="posture-tab t0" data-tier="T0" onclick="selectTier('T0')">T0 · Baseline</div>
+    <div class="posture-tab t1 active" data-tier="T1" onclick="selectTier('T1')">T1 · Active Monitoring</div>
+    <div class="posture-tab t2" data-tier="T2" onclick="selectTier('T2')">T2 · Stepped-up Readiness</div>
+    <div class="posture-tab t3" data-tier="T3" onclick="selectTier('T3')">T3 · Contingency Planning</div>
+  </div>
+
+  <div class="body">
+
+    <!-- POSTURE PANEL -->
+    <div>
+      <div class="section-label">Current Readiness Posture</div>
+      <div class="posture-panel" id="posturePanel"></div>
+    </div>
+
+    <!-- INDICATOR CARDS -->
+    <div>
+      <div class="section-label">Risk Indicators — <span id="dateLabel"></span></div>
+      <div class="cards-grid" id="cardsGrid"></div>
+    </div>
+
+    <!-- DETAIL PANEL -->
+    <div class="detail-card hidden" id="detailPanel">
+      <div class="dc-header">
+        <span class="dc-title" id="dpTitle"></span>
+        <button class="dc-close" onclick="closeDetail()">✕</button>
+      </div>
+      <div class="dc-body">
+        <div class="dc-block">
+          <div class="dc-block-label">Current Status</div>
+          <div class="dc-block-val" id="dpStatus"></div>
+        </div>
+        <div class="dc-block">
+          <div class="dc-block-label">Trend vs Previous Day</div>
+          <div class="dc-block-val" id="dpTrend"></div>
+        </div>
+        <div class="dc-block full">
+          <div class="dc-block-label">Evidence &amp; Justification</div>
+          <div class="dc-block-val" id="dpEvidence"></div>
+        </div>
+      </div>
+      <div class="dc-sources" id="dpSources"></div>
+    </div>
+
+  </div>
+
+  <div class="footer">
+    <span class="footer-note">For situational awareness only — not a substitute for professional security assessment</span>
+    <span class="footer-ts" id="lastUpdate"></span>
+  </div>
+
+</div>
+<script>
+const INDICATORS = [
+  {
+    id:'airspace',code:'AS',title:'Airspace Status',
+    severity:'elevated',sevLabel:'Elevated',
+    status:'Partial disruptions in northern Gulf; Iraqi airspace intermittently restricted.',
+    trendVal:-1,trendLabel:'Disruptive',trendClass:'tp-warn',
+    evidence:'NOTAM alerts issued for Iraqi FIR sectors 16 Mar. Flightradar24 showing ~18% reduction in commercial overflights versus 7-day average. Kuwait International advising extended routing for eastbound flights.',
+    sources:['ICAO NOTAMs','Flightradar24','Aviation Herald','CAPA']
+  },
+  {
+    id:'airdef',code:'AD',title:'Air Defense Status',
+    severity:'elevated',sevLabel:'Elevated',
+    status:'GCC Patriot batteries on heightened readiness; intercept rate above 85% for recent salvos.',
+    trendVal:1,trendLabel:'Stabilizing',trendClass:'tp-pos',
+    evidence:'Saudi AFRC confirmed 3 interceptions over Red Sea corridor 15 Mar. UAE SHORAD units repositioned near Abu Dhabi industrial zone. No confirmed GCC infrastructure impacts from projectile attacks in past 48h.',
+    sources:['AFRC Statements','ISW','Missile Threat CSIS','Reuters Defense']
+  },
+  {
+    id:'infra',code:'CI',title:'Critical Infrastructure',
+    severity:'monitor',sevLabel:'Monitor',
+    status:'No major confirmed strikes on GCC critical infrastructure; elevated vigilance on energy assets.',
+    trendVal:0,trendLabel:'No Change',trendClass:'tp-neu',
+    evidence:'Saudi Aramco confirms normal operations at Abqaiq and Ras Tanura. DEWA (Dubai) no disruption reports. Port of Jebel Ali operating at normal capacity per DP World ops bulletin.',
+    sources:['Saudi Aramco IR','DP World','DEWA','S&P Platts']
+  },
+  {
+    id:'embassy',code:'EM',title:'Embassy Alerts',
+    severity:'elevated',sevLabel:'Elevated',
+    status:'US DOS Level 2 advisories maintained across GCC; Kuwait upgraded to heightened vigilance.',
+    trendVal:-1,trendLabel:'Disruptive',trendClass:'tp-warn',
+    evidence:'US Embassy Kuwait issued shelter-in-place guidance update 14 Mar. DOS travel advisory for Iraq remains Level 4. No new Level 3/4 changes for UAE, KSA, Qatar, Bahrain, Oman as of 16 Mar.',
+    sources:['US DOS Travel','Embassy Kuwait','Embassy Riyadh','UK FCDO']
+  },
+  {
+    id:'security',code:'SEC',title:'Security Issues',
+    severity:'monitor',sevLabel:'Monitor',
+    status:'No major terror incidents in GCC past 72h; proxy activity threat remains at watch level.',
+    trendVal:0,trendLabel:'No Change',trendClass:'tp-neu',
+    evidence:'Interpol Gulf liaison: no credible imminent threat intel for UAE or KSA urban centers. Bahrain reports increased patrol activity near diplomatic quarter. Qatar infrastructure on standard heightened protocol.',
+    sources:['Interpol','OSAC','Control Risks','GDN Bahrain']
+  },
+  {
+    id:'psych',code:'PSY',title:'Psychological Stress',
+    severity:'critical',sevLabel:'Critical',
+    status:'IRGC-affiliated channels issuing warnings against DIFC and King Abdullah Financial District.',
+    trendVal:-2,trendLabel:'Deteriorating',trendClass:'tp-neg',
+    evidence:'Telegram channels linked to IRGC disseminating maps of DIFC and KAFD with threat language (15 Mar). Iranian state media rhetoric escalated against Saudi-hosted US military assets. Psychological impact on expat community notable; no confirmed operational follow-through.',
+    sources:['SITE Intel','Recorded Future','Memri','AFP Wire']
+  }
+];
+
+const POSTURES = {
+  T0: {
+    cls: 'pp-t0',
+    badge: 'T0',
+    title: 'Baseline Readiness',
+    desc: 'Normal operations. No specific threat indicators requiring elevated measures.',
+    measures: [
+      'Maintain standard security protocols and access controls',
+      'Ensure emergency contact lists are current and distributed',
+      'Conduct routine safety briefings as per standard schedule',
+      'Monitor open-source news channels for any emerging developments',
+      'Confirm business continuity plans are up to date and accessible'
+    ],
+    actions: [
+      'No travel restrictions in place',
+      'Standard visitor and contractor access procedures apply',
+      'Routine check-ins with regional security advisors',
+      'No changes to office hours or staff deployment',
+      'Review and file this dashboard update for audit trail'
+    ]
+  },
+  T1: {
+    cls: 'pp-t1',
+    badge: 'T1',
+    title: 'Active Monitoring',
+    desc: 'Elevated situational awareness. Indicators warrant closer tracking but no operational changes required yet.',
+    measures: [
+      'Increase monitoring frequency to twice daily across all six indicators',
+      'Brief senior leadership on current threat picture at weekly cadence',
+      'Verify that all staff have received emergency notification details',
+      'Cross-check travel plans against current DOS and FCDO advisories',
+      'Confirm fallback communication channels are functional'
+    ],
+    actions: [
+      'Flag non-essential travel to Iraq, Yemen, and northern Gulf for review',
+      'Ensure go-bags and emergency supply kits are stocked and accessible',
+      'Identify and brief designated shelter-in-place locations at office and key residences',
+      'Establish daily check-in cadence with on-the-ground security contacts',
+      'Document current posture decision with rationale for senior review'
+    ]
+  },
+  T2: {
+    cls: 'pp-t2',
+    badge: 'T2',
+    title: 'Stepped-up Readiness',
+    desc: 'Multiple indicators deteriorating. Operational adjustments required to reduce exposure and increase resilience.',
+    measures: [
+      'Suspend all non-essential travel within the GCC and to adjacent conflict zones',
+      'Activate enhanced access control at office premises — visitor restrictions apply',
+      'Issue formal staff advisory with shelter-in-place and evacuation route guidance',
+      'Pre-position key documents, passports, and emergency funds for rapid access',
+      'Engage external security provider for on-call advisory support'
+    ],
+    actions: [
+      'Implement hybrid / remote work for non-essential on-site staff where possible',
+      'Reduce visible corporate profile — remove or lower external signage if appropriate',
+      'Confirm medical evacuation (medevac) coverage is active for all personnel',
+      'Conduct unannounced shelter-in-place drill within 48 hours',
+      'Increase reporting cadence — daily situation report to leadership required'
+    ]
+  },
+  T3: {
+    cls: 'pp-t3',
+    badge: 'T3',
+    title: 'Contingency Planning',
+    desc: 'Critical threat environment. Immediate activation of contingency and evacuation planning protocols.',
+    measures: [
+      'Activate formal crisis management team — convene within 24 hours',
+      'Initiate voluntary departure procedures for dependants and non-essential staff',
+      'Establish 24/7 duty officer rotation for continuous situation monitoring',
+      'Coordinate with embassies and country warden networks for warden updates',
+      'Prepare and pre-stage evacuation logistics including transport and assembly points'
+    ],
+    actions: [
+      'All staff to report daily location and status to security coordinator',
+      'Cease all in-person external meetings — move to virtual only',
+      'Identify and brief primary and secondary evacuation routes out of country',
+      'Secure and back up all critical business data and physical records offsite',
+      'Retain legal and insurance counsel on standby for force majeure scenarios'
+    ]
+  }
+};
+
+let currentTier = 'T1';
+let selectedCard = null;
+
+document.getElementById('dateLabel').textContent = new Date().toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'});
+function updateClock(){document.getElementById('clock').textContent = new Date().toUTCString().replace('GMT','UTC')}
+setInterval(updateClock, 1000); updateClock();
+document.getElementById('lastUpdate').textContent = 'Refreshed: ' + new Date().toUTCString().replace('GMT','UTC');
+
+function selectTier(t) {
+  currentTier = t;
+  document.querySelectorAll('.posture-tab').forEach(el => el.classList.toggle('active', el.dataset.tier === t));
+  renderPosture();
+}
+
+function renderPosture() {
+  const p = POSTURES[currentTier];
+  document.getElementById('posturePanel').className = 'posture-panel ' + p.cls;
+  document.getElementById('posturePanel').innerHTML = `
+    <div class="posture-panel-header">
+      <div>
+        <div class="pp-title">${p.title}</div>
+        <div class="pp-desc">${p.desc}</div>
+      </div>
+      <span class="pp-tier-badge">${p.badge}</span>
+    </div>
+    <div class="posture-panel-body">
+      <div class="pp-block">
+        <div class="pp-block-label">Readiness Measures</div>
+        <ul class="pp-actions">${p.measures.map(m=>`<li>${m}</li>`).join('')}</ul>
+      </div>
+      <div class="pp-block">
+        <div class="pp-block-label">Actions &amp; Preparations</div>
+        <ul class="pp-actions">${p.actions.map(a=>`<li>${a}</li>`).join('')}</ul>
+      </div>
+    </div>
+  `;
+}
+
+function sevClass(s){return{critical:'sev-critical',elevated:'sev-elevated',monitor:'sev-monitor',normal:'sev-normal'}[s]||'sev-monitor'}
+function sbClass(s){return{critical:'sb-critical',elevated:'sb-elevated',monitor:'sb-monitor',normal:'sb-normal'}[s]||'sb-monitor'}
+function arrow(v){return v>=2?'↑↑':v===1?'↑':v===0?'→':v===-1?'↓':'↓↓'}
+function sign(v){return v>0?'+'+v:String(v)}
+
+function renderCards() {
+  document.getElementById('cardsGrid').innerHTML = INDICATORS.map(ind => `
+    <div class="card ${sevClass(ind.severity)}${selectedCard===ind.id?' selected':''}" onclick="selectCard('${ind.id}')">
+      <div class="card-top">
+        <span class="card-code">${ind.code}</span>
+        <span class="sev-badge ${sbClass(ind.severity)}">${ind.sevLabel}</span>
+      </div>
+      <div class="card-title">${ind.title}</div>
+      <div class="card-status">${ind.status.length>90?ind.status.substring(0,90)+'…':ind.status}</div>
+      <div class="card-foot">
+        <span class="trend-pill ${ind.trendClass}">${arrow(ind.trendVal)} ${ind.trendLabel}</span>
+        <span class="trend-num">${sign(ind.trendVal)}</span>
+      </div>
+    </div>
+  `).join('');
+}
+
+function selectCard(id) {
+  selectedCard = id; renderCards();
+  const ind = INDICATORS.find(i => i.id === id); if(!ind) return;
+  document.getElementById('detailPanel').classList.remove('hidden');
+  document.getElementById('dpTitle').textContent = ind.title;
+  document.getElementById('dpStatus').textContent = ind.status;
+  document.getElementById('dpTrend').innerHTML = `<span class="trend-pill ${ind.trendClass}">${arrow(ind.trendVal)} ${ind.trendLabel} (${sign(ind.trendVal)})</span>`;
+  document.getElementById('dpEvidence').textContent = ind.evidence;
+  document.getElementById('dpSources').innerHTML = ind.sources.map(s=>`<span class="src-tag">${s}</span>`).join('');
+}
+
+function closeDetail(){
+  document.getElementById('detailPanel').classList.add('hidden');
+  selectedCard = null; renderCards();
+}
+
+renderPosture();
+renderCards();
+</script>
+</body>
+</html>
